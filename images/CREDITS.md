@@ -14,6 +14,7 @@ of where each one came from and what its license allows.
 | `gps-field-survey.jpg` | Surveyor setting up GPS equipment in the field (Western US, placeholder) | BLM Utah via [Flickr](https://www.flickr.com/photos/76340031@N02/27372250083) | Public domain (PDM) |
 | `banner-services.jpg` | Weathered wooden split-rail fence with autumn shrubs and a road behind it (Services banner); cropped 16:9, 2000×1125 | Jeffrey Paul via [WordPress Photo Directory](https://wordpress.org/photos/photo/648673e5c2/) | CC0 (public domain dedication; no credit required) |
 | `EASE-logo-white.svg` | White version of the logo (gold kept) for the navy footer | Made from `EASE-logo-cropped.svg` | Owned by the business |
+| `favicon.svg`, `apple-touch-icon.png`, and `favicon.ico` (project root) | Browser-tab and phone home-screen icons: the navy "E" from the logo on white | Made from `EASE-logo-cropped.svg` | Owned by the business |
 | `maryland-map.svg` | Maryland county map filled with the state flag (restyled, combined by us) | County shapes: [Blank map subdivisions 2019 Albers Maryland](https://commons.wikimedia.org/wiki/File:Blank_map_subdivisions_2019_Albers_Maryland.svg); flag: [Flag of Maryland](https://commons.wikimedia.org/wiki/File:Flag_of_Maryland.svg), both Wikimedia Commons | CC0 (map) + Public domain (flag) |
 
 ## Photos that require credit on the website
