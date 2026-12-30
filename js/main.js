@@ -307,7 +307,8 @@
 
   /* ---------- 6. Contact form (contact.html) ----------
      Sends the form to the service set in site-config.js → forms.quoteEndpoint
-     (e.g. Formspree) without leaving the page, then shows a message.
+     (Web3Forms) without leaving the page. When it's sent, the form is
+     replaced by the green checkmark box; if it fails, an error shows.
      If no endpoint is set yet, pressing Send explains that the form isn't
      connected and points people to the phone number and email instead. */
 
@@ -327,6 +328,7 @@
 
     var status = form.querySelector("[data-form-status]");
     var button = form.querySelector("[type=submit]");
+    var success = document.querySelector("[data-form-success]");   // "successfully sent" box
     var endpoint = SITE.forms && SITE.forms.quoteEndpoint;
 
     function show(message, type) {
@@ -344,21 +346,35 @@
       if (!endpoint) { show(notConnected, "error"); return; }
 
       // Spam trap: bots fill in every field, people never see this one
-      var trap = form.querySelector("[name=_gotcha]");
+      var trap = form.querySelector("[name=botcheck]");
       if (trap && trap.value) return;
+
+      // Everything typed into the form, plus the Web3Forms settings from
+      // site-config.js: the key (which inbox to use), subject and sender name
+      var data = new FormData(form);
+      data.append("access_key", SITE.forms.accessKey);
+      data.append("subject", SITE.forms.subject);
+      data.append("from_name", SITE.forms.fromName);
 
       button.disabled = true;
       button.textContent = "Sending…";
 
       fetch(endpoint, {
         method: "POST",
-        body: new FormData(form),
+        body: data,
         headers: { Accept: "application/json" },
       })
         .then(function (response) {
           if (!response.ok) throw new Error("Status " + response.status);
           form.reset();
-          show("Thanks! Your message has been sent. We'll be in touch soon.", "success");
+          status.hidden = true;                    // clear any earlier error
+
+          // Swap the form for the green checkmark box, and bring it into
+          // view (the Send button is far down the page on phones)
+          form.hidden = true;
+          success.hidden = false;
+          success.focus({ preventScroll: true });
+          success.scrollIntoView({ block: "center" });
         })
         .catch(function () {
           show("Sorry, something went wrong sending your request. Please call " +

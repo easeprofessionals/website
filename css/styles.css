@@ -1265,6 +1265,30 @@
 
   .form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
 
+  /* "Successfully sent" box: a big green checkmark with the message under
+     it. Replaces the form after sending (js/main.js, section 6). */
+  .form[hidden],
+  .form-success[hidden] { display: none; }
+  .form-success {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-lg);
+    padding: var(--space-3xl) var(--space-lg);
+    border: 1px solid var(--color-success);
+    border-radius: var(--radius-md);
+    background: var(--color-success-bg);
+    text-align: center;
+  }
+  .form-success:focus { outline: none; }   /* focused by script only, not a control */
+  .form-success__icon { width: 6rem; height: 6rem; color: var(--color-success); }
+  .form-success__title {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    color: var(--color-heading);
+    text-wrap: balance;
+  }
+
 
   /* ===== Contact details list (icon-free, label + value) ===== */
   .contact-list { list-style: none; padding: 0; }

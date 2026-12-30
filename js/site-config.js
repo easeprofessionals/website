@@ -65,10 +65,16 @@ window.SITE = {
   cta: { label: "Contact", href: "contact.html" },
 
   /* ---- Contact form delivery ----
-     Paste the form endpoint from Formspree (or similar) here, e.g.
-     "https://formspree.io/f/abcdwxyz". Until then, pressing Send
-     shows a note asking people to call or email instead.           */
+     The form is delivered by Web3Forms (web3forms.com), which emails
+     each message to the inbox the access key was created with. To send
+     messages to a different inbox, create a new key there and paste it
+     below. The key is meant to be public, so it is safe in this file.
+     If quoteEndpoint is emptied (""), pressing Send shows a note asking
+     people to call or email instead.                                 */
   forms: {
-    quoteEndpoint: "",
+    quoteEndpoint: "https://api.web3forms.com/submit",
+    accessKey: "dcdf8e25-b6e2-4a6b-b930-4b18d49fcd23",
+    subject: "New quote request from the EASE website",  // email subject line
+    fromName: "EASE website",                            // sender name on the email
   },
 };

@@ -6,7 +6,7 @@
   <title>Contact | EASE Surveying + Engineering, Bel Air, MD</title>
   <meta name="description" content="Contact EASE in Bel Air, Maryland for Land Surveying and Civil Engineering. Call (443) 267-8259, email, or send the contact form.">
   <meta name="theme-color" content="#ffffff">
-  <link rel="stylesheet" href="css/styles.css?v=9">
+  <link rel="stylesheet" href="css/styles.css?v=11">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,7 +38,7 @@
         <!-- ==========================================================
              CONTACT FORM
              • Where submissions go is set in js/site-config.js →
-               forms.quoteEndpoint (e.g. a Formspree URL).
+               forms (Web3Forms address and access key).
              • To add a field, copy a whole <div class="form__field">
                block and give the input a new, unique name and id.
              • Add class "form__field--full" to make a field span
@@ -77,19 +77,32 @@
               <input class="form__input" id="email" name="email" type="email" autocomplete="email" required>
             </div>
 
-            <!-- Spam trap: hidden from people, bots fill it in. Don't remove. -->
+            <!-- Spam trap: hidden from people, bots fill it in. Don't remove or
+                 rename: Web3Forms and js/main.js both look for "botcheck". -->
             <div class="form__trap" aria-hidden="true">
-              <label for="gotcha">Leave this empty</label>
-              <input id="gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+              <label for="botcheck">Leave this empty</label>
+              <input id="botcheck" name="botcheck" type="text" tabindex="-1" autocomplete="off">
             </div>
 
-            <!-- Messages ("sent", "not connected yet", errors) appear here after pressing Send -->
+            <!-- Problems ("something went wrong", "not connected yet") appear here after pressing Send -->
             <p class="notice" data-form-status role="status" aria-live="polite" hidden></p>
 
             <div class="form__actions">
               <button class="btn btn--primary btn--lg" type="submit">Send request</button>
             </div>
           </form>
+
+          <!-- Takes the form's place once a message has been sent
+               (js/main.js, section 6). tabindex="-1" lets the script move
+               focus here so screen readers read it out. -->
+          <div class="form-success mt-xl" data-form-success tabindex="-1" hidden>
+            <!-- Green circle with a white checkmark -->
+            <svg class="form-success__icon" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="24" fill="currentColor"/>
+              <path d="M14 25l7 7 13-15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p class="form-success__title">Your message has been successfully sent!</p>
+          </div>
         </div>
 
         <!-- ==========================================================
@@ -124,7 +137,7 @@
   </main>
 
   <footer class="site-footer" data-site-footer></footer>
-  <script src="js/site-config.js?v=9"></script>
-  <script src="js/main.js?v=9"></script>
+  <script src="js/site-config.js?v=11"></script>
+  <script src="js/main.js?v=11"></script>
 </body>
 </html>
