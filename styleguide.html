@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Style Guide | EASE</title>
+  <meta name="description" content="Internal style guide showing every color, text size and component used on the site.">
+  <!-- Internal page: keep it out of Google search results -->
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/styles.css?v=9">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-site-header></header>
+
+  <main id="main">
+    <!-- ==========================================================
+         STYLE GUIDE: a living preview of the design system.
+         After changing a token in css/styles.css, refresh this page
+         to see the effect on every building block at once.
+         ========================================================== -->
+
+    <section class="section">
+      <div class="container">
+        <div class="section__header">
+          <span class="eyebrow">Internal</span>
+          <h1>Style guide</h1>
+          <p class="lead mt-lg">Every building block of the site in one place. Colors, fonts and spacing are
+            controlled by the design tokens at the top of <code>css/styles.css</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Colors -->
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section__header"><h2>Colors</h2></div>
+        <div class="swatches">
+          <div class="swatch"><div class="swatch__color" style="background:var(--color-bg)"></div><div class="swatch__label">Background<code>--color-bg</code></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:var(--color-bg-alt)"></div><div class="swatch__label">Alt background<code>--color-bg-alt</code></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:var(--color-text)"></div><div class="swatch__label">Text<code>--color-text</code></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:var(--color-text-muted)"></div><div class="swatch__label">Muted text<code>--color-text-muted</code></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:var(--color-border)"></div><div class="swatch__label">Border<code>--color-border</code></div></div>
+          <div class="swatch"><div class="swatch__color" style="background:var(--color-accent)"></div><div class="swatch__label">Accent / buttons<code>--color-accent</code></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Typography -->
+    <section class="section">
+      <div class="container stack" style="--stack-space: var(--space-lg)">
+        <div class="section__header"><h2>Typography</h2></div>
+        <span class="eyebrow">Eyebrow label</span>
+        <h1>Heading 1 — Land surveying you can build on</h1>
+        <h2>Heading 2 — Services</h2>
+        <h3>Heading 3 — Boundary surveys</h3>
+        <p class="lead">Lead paragraph. A larger, softer introduction that sits under a main heading.</p>
+        <p>Body text. Every project starts with knowing exactly where your property lines are. This paragraph shows the
+          default size and line spacing for reading, with <a href="#">a sample link</a> inside it.</p>
+        <p class="text-muted"><small>Small muted text for captions and fine print.</small></p>
+      </div>
+    </section>
+
+    <!-- Buttons -->
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section__header"><h2>Buttons</h2></div>
+        <div class="btn-group">
+          <a class="btn btn--primary btn--lg" href="#">Contact</a>
+          <a class="btn btn--primary" href="#">Primary</a>
+          <a class="btn btn--secondary" href="#">Secondary</a>
+          <a class="btn btn--primary btn--sm" href="#">Small</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards -->
+    <section class="section">
+      <div class="container">
+        <div class="section__header"><h2>Cards</h2></div>
+        <div class="grid">
+          <a class="card" href="#">
+            <img class="card__media" src="images/survey-monument.jpg" alt="Aluminum survey monument cap set in the ground" width="1024" height="683" loading="lazy">
+            <div class="card__body">
+              <h3 class="card__title">Land Surveying</h3>
+              <p class="card__text">Boundary, topographic and construction surveys.</p>
+              <span class="card__more">Learn more →</span>
+            </div>
+          </a>
+          <a class="card" href="#">
+            <img class="card__media" src="images/drone-lidar-survey.jpg" alt="Survey drone carrying a LiDAR sensor in flight" width="1023" height="565" loading="lazy">
+            <div class="card__body">
+              <h3 class="card__title">Aerial Mapping</h3>
+              <p class="card__text">Drone mapping, orthophotos and site models.</p>
+              <span class="card__more">Learn more →</span>
+            </div>
+          </a>
+          <div class="card">
+            <div class="placeholder">[Placeholder: owner photo needed]</div>
+            <div class="card__body">
+              <h3 class="card__title">Future service</h3>
+              <p class="card__text">The grid makes room for new cards automatically.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live settings -->
+    <section class="section section--alt">
+      <div class="container stack">
+        <div class="section__header"><h2>Settings filled from site-config.js</h2></div>
+        <p>Phone: <a data-site="phone">[Phone]</a></p>
+        <p>Email: <a data-site="email">[Email]</a></p>
+        <p>Location: <span data-site="business.city">[City]</span>, <span data-site="business.state">[State]</span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+  <script src="js/site-config.js?v=9"></script>
+  <script src="js/main.js?v=9"></script>
+</body>
+</html>

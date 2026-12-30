@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ==========================================================
+       PAGE TEMPLATE: every page starts with this same <head>.
+       To make a new page, copy this file and change ONLY:
+         • the <title>              (unique per page, ~60 characters)
+         • the meta description     (unique per page, ~150 characters)
+         • the content inside <main>
+       "?v=9" on css/styles.css and the js files (here and at the
+       bottom of every page) makes browsers fetch the newest copy
+       instead of a saved old one. After changing any of those files,
+       raise the number on EVERY page (e.g. ?v=9 -> ?v=10).
+       ========================================================== -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EASE | Land Surveying &amp; Civil Engineering in Bel Air, MD</title>
+  <meta name="description" content="EASE: licensed Land Surveying and Civil Engineering in Bel Air, Harford County and throughout Maryland.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="css/styles.css?v=9">
+</head>
+<body>
+  <!-- Lets keyboard users jump straight to the page content -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Header is drawn by js/main.js using js/site-config.js.
+       The <noscript> part only shows if JavaScript is turned off. -->
+  <header class="site-header" data-site-header>
+    <noscript><p class="noscript-bar"><a href="index.html">EASE</a> · <a href="about.html">About</a> · <a href="services.html">Services</a> · <a href="contact.html">Contact</a></p></noscript>
+  </header>
+
+  <main id="main">
+
+    <!-- ==========================================================
+         HERO: full-height banner with rotating background photos.
+         • The photos cross-fade automatically (js/main.js), and the
+           arrow buttons on the sides step back / forward.
+         • To ADD a photo: copy one <img class="hero__slide"> line
+           and change src. To REMOVE one: delete its line.
+         • The first photo shows immediately, so keep the strongest
+           one first. alt="" because the photos are decorative; the
+           text on top carries the message.
+         • data-interval = milliseconds each photo stays on screen.
+         ========================================================== -->
+    <section class="hero" aria-labelledby="hero-title" data-slideshow data-interval="6000">
+
+      <div class="hero__slides" aria-hidden="true">
+        <!-- Aerial of downtown Bel Air: 3 sizes, the browser picks the right one for the screen -->
+        <img class="hero__slide is-active"
+             src="images/hero-bel-air-aerial-1280.jpg"
+             srcset="images/hero-bel-air-aerial-1280.jpg 1280w,
+                     images/hero-bel-air-aerial-2560.jpg 2560w,
+                     images/hero-bel-air-aerial-3840.jpg 3840w"
+             sizes="100vw" alt="" width="3840" height="2160" fetchpriority="high">
+        <!-- Generic surveying photos (stock, see images/CREDITS.md) -->
+        <img class="hero__slide" src="images/survey-monument.jpg" alt="" width="1024" height="683" decoding="async">
+        <img class="hero__slide" src="images/gps-field-survey.jpg" alt="" width="1024" height="683" decoding="async">
+      </div>
+
+      <div class="container hero__content">
+        <!-- The <br> puts each service on its own line -->
+        <h1 class="hero__title" id="hero-title">Land Surveying <span class="hero__plus">+</span><br>Civil Engineering</h1>
+        <p class="hero__lead">Bel Air, Maryland</p>
+        <div class="btn-group hero__actions">
+          <a class="btn btn--gold btn--lg" href="contact.html">Contact</a>
+        </div>
+      </div>
+
+      <!-- Previous / next photo buttons (shown by js/main.js) -->
+      <button class="hero__arrow hero__arrow--prev" type="button" data-prev hidden>
+        <span class="visually-hidden">Previous photo</span>
+      </button>
+      <button class="hero__arrow hero__arrow--next" type="button" data-next hidden>
+        <span class="visually-hidden">Next photo</span>
+      </button>
+
+      <!-- Pause/play control (required for auto-moving content) -->
+      <button class="hero__pause" type="button" aria-pressed="false" hidden>
+        <span class="visually-hidden">Pause background slideshow</span>
+      </button>
+    </section>
+
+    <!-- ==========================================================
+         SERVICES: one card per service. To add a service, copy a
+         whole <a class="card">…</a> block. The grid adjusts itself.
+         Each card links to its section on the Services page.
+         ========================================================== -->
+    <section class="section" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="services-title">Services</h2>
+        </div>
+
+        <div class="grid">
+          <a class="card" href="services.html#surveying">
+            <img class="card__media" src="images/survey-monument.jpg" alt="Aluminum survey monument cap set in the ground" width="1024" height="683" loading="lazy">
+            <div class="card__body">
+              <h3 class="card__title">Surveying</h3>
+              <p class="card__text">Boundary, topographic, ALTA, drone (UAS) and as-built surveys, plus construction stake-out, subdivisions and elevation certificates.</p>
+              <span class="card__more">Learn more →</span>
+            </div>
+          </a>
+          <a class="card" href="services.html#engineering">
+            <img class="card__media" src="images/aerial-bridge-construction.jpg" alt="Drone photo of a bridge construction site on a river, with a crane, work platforms and stacked materials" width="1440" height="1080" loading="lazy">
+            <div class="card__body">
+              <h3 class="card__title">Engineering</h3>
+              <p class="card__text">Site development, feasibility studies, stormwater management design, erosion and sediment control, and construction inspection.</p>
+              <span class="card__more">Learn more →</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         WHY US: three short selling points, on a navy band (section--brand)
+         ========================================================== -->
+    <section class="section section--brand" aria-labelledby="why-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="why-title">Why EASE</h2>
+        </div>
+        <div class="grid">
+          <div class="feature">
+            <h3>One Point of Contact</h3>
+            <p>We are a small business without executives or a marketing department, meaning we pass these savings on to our clients through competitive rates.</p>
+          </div>
+          <div class="feature">
+            <h3>Our Mission</h3>
+            <p>Providing the highest quality professional Surveying &amp; Engineering services, meeting and exceeding your timelines, at competitive rates.</p>
+          </div>
+          <div class="feature">
+            <h3>Modern Equipment</h3>
+            <p>Real Time Kinematic (RTK) Rovers, Robotic Total Stations and Unmanned Aerial Systems deliver fast, accurate results.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         CONTACT PANEL (pale box, gold edge): phone and email on the left, gold Contact
+         button on the right. Phone and email are filled in from js/site-config.js.
+         ========================================================== -->
+    <section class="section" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="contact-strip">
+          <div>
+            <h2 id="contact-title">Contact</h2>
+            <p>Call <a data-site="phone">(443) 267-8259</a> or email <a data-site="email">Info@EASEprofessionals.com</a></p>
+          </div>
+          <a class="btn btn--gold btn--lg" href="contact.html">Contact</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer is drawn by js/main.js using js/site-config.js -->
+  <footer class="site-footer" data-site-footer></footer>
+
+  <!-- Settings first, then the script that uses them -->
+  <script src="js/site-config.js?v=9"></script>
+  <script src="js/main.js?v=9"></script>
+</body>
+</html>

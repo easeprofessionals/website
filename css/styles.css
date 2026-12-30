@@ -1,0 +1,1561 @@
+/* ==========================================================================
+   EASE (Engbert & Associates Surveying and Engineering) — main stylesheet
+   ==========================================================================
+
+   HOW THIS FILE IS ORGANIZED
+   --------------------------
+   0. Layer order     – declares which groups of rules win over others
+   1. Design tokens   – ALL colors, fonts, sizes, spacing. Edit these first.
+   2. reset           – removes browser default quirks
+   3. base            – default look of plain HTML elements (text, links…)
+   4. layout          – page-width containers, sections, grids
+   5. components      – reusable pieces: header, nav, buttons, cards, footer
+   6. pages           – one-off styles for a single page
+   7. utilities       – tiny single-purpose helper classes
+   8. overrides       – quick experiments / tweaks (always wins)
+
+   GOLDEN RULES FOR EDITING
+   ------------------------
+   • To change the overall look (colors, fonts, roundness, spacing),
+     change a token in section 1. Avoid typing raw colors or pixel sizes
+     anywhere else in this file — use var(--token-name) instead.
+   • Mobile first: base styles are for phones. Larger screens are added
+     with  @media (min-width: 40rem)  (tablet, 640px) and
+           @media (min-width: 64rem)  (desktop, 1024px).
+   • Want to try something quickly? Put it in the "overrides" layer at the
+     bottom. Rules there beat everything above, no matter how specific.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   0. LAYER ORDER
+   Later layers win over earlier ones, regardless of selector specificity.
+   This is what keeps tweaks predictable.
+   -------------------------------------------------------------------------- */
+@layer reset, base, layout, components, pages, utilities, overrides;
+
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS
+   Two tiers:
+     • "Palette" = raw values (the paint cans).
+     • "Roles"   = what each value is used FOR. The rest of the file only
+       uses role tokens, so re-theming means re-pointing roles to new paint.
+   -------------------------------------------------------------------------- */
+:root {
+  /* ---- Palette: neutrals (black & white theme) ---- */
+  --white:    #ffffff;
+  --gray-50:  #f5f5f7;   /* very light gray, used for alternate sections */
+  --gray-100: #e8e8ed;   /* hairline borders */
+  --gray-300: #d2d2d7;   /* stronger borders */
+  --gray-500: #55555a;   /* secondary text: dark enough to read easily (well above WCAG AA) */
+  --gray-700: #424245;
+  --gray-900: #1d1d1f;   /* near-black: main text and primary buttons */
+  --black:    #000000;
+  /* ---- Palette: brand (both colors come straight from the EASE logo) ---- */
+  --navy:     #052538;   /* the dark blue from the EASE logo */
+  --navy-900: #021622;   /* darker navy for hover states */
+  --navy-600: #4a5a68;   /* blue-gray secondary text on white (about 7:1 contrast) */
+  --navy-300: #c6d1db;   /* blue-gray borders and dividers */
+  --navy-200: #b9c3ca;   /* light blue-gray text on navy (about 9:1 contrast) */
+  --navy-100: #e2e8ee;   /* hairline borders */
+  --navy-50:  #f3f6f9;   /* very pale blue-gray background */
+  --ink:      #16232e;   /* body text: near-black with a hint of navy */
+  --gold:     #f8bb20;   /* the gold from the EASE logo */
+  --gold-600: #e3a50a;   /* slightly deeper gold for hover states */
+
+  /* ---- Roles: colors (change these to re-theme the whole site) ----
+     Gold is an ACCENT only: fills, lines, bullets, and text on navy.
+     Never use gold for text on white (only ~1.7:1 contrast, unreadable). */
+  --color-bg:            var(--white);     /* page background */
+  --color-bg-alt:        var(--navy-50);   /* light alternate background */
+  --color-text:          var(--ink);       /* body text */
+  --color-heading:       var(--navy);      /* headings */
+  --color-text-muted:    var(--navy-600);  /* captions, small print */
+  --color-border:        var(--navy-100);  /* dividers and card outlines */
+  --color-border-strong: var(--navy-300);  /* form fields, section rules */
+  --color-accent:        var(--navy);      /* primary buttons */
+  --color-accent-hover:  var(--navy-900);
+  --color-on-accent:     var(--white);     /* text sitting on the accent */
+  --color-gold:          var(--gold);      /* highlight: header Contact button, bullets, rules */
+  --color-gold-hover:    var(--gold-600);
+  --color-on-gold:       var(--navy);      /* text on gold (about 9:1 contrast) */
+  --color-link:          var(--navy);
+  --color-focus:         #0071e3;          /* keyboard-focus ring (accessibility) */
+  --color-brand:         var(--navy);     /* navy panels and bands */
+  --color-on-brand:      var(--white);    /* text on the navy */
+  --color-on-brand-muted: var(--navy-200); /* small labels on the navy */
+  --color-rule-on-brand: rgb(255 255 255 / 0.18); /* thin lines drawn on the navy */
+  --color-bg-inverse:    var(--navy);      /* dark bands, footer */
+  --color-success:       #1a7f37;          /* form sent */
+  --color-success-bg:    #effaf2;
+  --color-error:         #b42318;          /* form problem */
+  --color-error-bg:      #fef3f2;
+  --color-header-bg:     rgb(255 255 255 / 0.85); /* slightly see-through header */
+
+  /* ---- Fonts ----
+     System fonts: San Francisco on Apple devices, Segoe UI on Windows,
+     Roboto on Android. Nothing to download, so pages load instantly.
+     --font-brand is used only for the "ENGBERT ASSOCIATES" wordmark;
+     point it at a serif stack to echo the logo, e.g.
+     --font-brand: "Iowan Old Style", "Palatino Linotype", Georgia, serif; */
+  --font-sans:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                "Helvetica Neue", Arial, sans-serif;
+  --font-brand: var(--font-sans);
+
+  /* ---- Type scale ----
+     clamp(min, preferred, max): text grows smoothly with screen width. */
+  --text-xs:   0.8125rem;                              /* 13px small print */
+  --text-sm:   0.9375rem;                              /* 15px */
+  /* PHONE sizes (under 640px wide). Kept compact so phones don't need much
+     scrolling. Tablet/desktop sizes are in the @media block further down. */
+  --text-base: 1rem;         /* 16px body text (never go below this) */
+  --text-lg:   1.0625rem;    /* 17px intro text */
+  --text-xl:   1.1875rem;    /* 19px h3 */
+  --text-2xl:  1.5rem;       /* 24px h2 */
+  --text-3xl:  2rem;         /* 32px h1 / hero */
+
+  --leading-tight: 1.1;   /* line-height for big headings */
+  --leading-snug:  1.3;
+  --leading-body:  1.55;  /* line-height for paragraphs */
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --tracking-tight: -0.02em;  /* large headings look better slightly tighter */
+  --tracking-wide:  0.14em;   /* spaced-out capitals (wordmark, eyebrows) */
+
+  /* ---- Spacing scale (use these for margin, padding, gaps) ---- */
+  --space-2xs: 0.25rem;  /*  4px */
+  --space-xs:  0.5rem;   /*  8px */
+  --space-sm:  0.75rem;  /* 12px */
+  --space-md:  1rem;     /* 16px */
+  --space-lg:  1.25rem;  /* 20px on phones, 24px from 640px (see below) */
+  --space-xl:  2rem;     /* 32px */
+  --space-2xl: 1.75rem;  /* 28px on phones, 48px from 640px (see below) */
+  --space-3xl: 2.5rem;   /* 40px on phones, 72px from 640px (see below) */
+
+  /* Vertical breathing room for each page section:
+     40px on phones; grows to 120px on desktop (see below) */
+  --section-space: 2.5rem;
+
+  /* Minimum height of the Home page photo hero. Phones: about two-thirds
+     of the screen so the next section peeks in; larger screens below. */
+  --hero-min-height: clamp(24rem, calc(68svh - var(--header-total)), 30rem);
+
+  /* ---- Layout ---- */
+  --container-max:    75rem;   /* 1200px: widest content area */
+  --container-narrow: 45rem;   /* 720px: comfortable reading width */
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);  /* side padding on pages */
+  --header-height: 3.5rem;     /* top row: 56px on phones; larger screens set below */
+  --header-nav-height: 2.75rem; /* second row of page links on phones/tablets (0 on desktop) */
+  /* Whole sticky header, both rows. Used to keep content clear of it. */
+  --header-total: calc(var(--header-height) + var(--header-nav-height));
+
+  /* ---- Shape & depth ---- */
+  --radius-sm:   0.25rem;     /* buttons, form fields: just slightly softened corners */
+  --radius-md:   0.375rem;
+  --radius-lg:   0.5rem;      /* photos and cards: crisp, not bubbly */
+  --radius-pill: 999px;        /* fully rounded buttons */
+  --shadow-sm:   0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md:   0 8px 30px rgb(0 0 0 / 0.08);
+
+  /* ---- Motion ---- */
+  --ease:       cubic-bezier(0.25, 0.1, 0.25, 1);
+  --duration:   200ms;
+
+  /* ---- Home page hero (rotating background photos) ----
+     How long each photo stays is set in index.html (data-interval). */
+  --hero-fade: 1.5s;           /* cross-fade time between photos */
+  --hero-zoom: 1.08;           /* slow zoom while a photo shows (1 = off) */
+  --hero-zoom-time: 9s;        /* should be a bit longer than data-interval */
+  /* Dark gradient over the photos so white text stays readable.
+     Raise the numbers (0–1) for darker, lower for lighter. */
+  /* Two layers: the first darkens from the left edge (where the headline
+     sits) toward the right, the second from the bottom up (behind the
+     buttons). Together they keep white text readable even on bright,
+     foggy or sky-heavy photos. */
+  /* Tinted with the logo navy (5 37 56 = #052538) instead of plain black. */
+  --hero-overlay:
+    linear-gradient(to right, rgb(5 37 56 / 0.72) 0%, rgb(5 37 56 / 0.45) 45%, rgb(5 37 56 / 0.15) 100%),
+    linear-gradient(to top, rgb(5 37 56 / 0.6) 0%, rgb(5 37 56 / 0.15) 60%, rgb(5 37 56 / 0.1) 100%);
+  /* Soft shadow behind the hero's eyebrow, headline and lead text. */
+  --hero-text-shadow: 0 1px 3px rgb(2 22 34 / 0.45), 0 2px 24px rgb(2 22 34 / 0.5);
+  --color-on-photo: var(--white);  /* text color on top of photos */
+
+  /* ---- Inner page photo banners ---- */
+  /* The photo darkens behind the white title (logo navy, see-through).
+     Phones: from the bottom up. Wider screens: from the left. Raise the
+     first numbers for a darker fade, lower them for a lighter one. */
+  --banner-fade-up:   linear-gradient(to top, rgb(5 37 56 / 0.85) 0%, rgb(5 37 56 / 0.45) 45%, rgb(5 37 56 / 0) 80%);
+  --banner-fade-left: linear-gradient(to right, rgb(5 37 56 / 0.85) 0%, rgb(5 37 56 / 0.55) 35%, rgb(5 37 56 / 0.1) 65%, rgb(5 37 56 / 0) 85%);
+  /* Soft shadow so the white title stays readable on busy photos */
+  --banner-text-shadow: 0 1px 2px rgb(2 22 34 / 0.45), 0 2px 18px rgb(2 22 34 / 0.45);
+
+  /* ---- Accessibility ---- */
+  --tap-target: 2.75rem;       /* 44px minimum for anything tappable */
+}
+
+/* Tablets and up (640px+): larger type, roomier spacing, full-screen hero.
+   clamp(min, preferred, max): sizes grow smoothly with screen width. */
+@media (min-width: 40rem) {
+  :root {
+    --text-base: 1.0625rem;                                    /* 17px */
+    --text-lg:   clamp(1.0625rem, 0.95rem + 0.6vw, 1.375rem);  /* intro text */
+    --text-xl:   clamp(1.25rem, 1.05rem + 1vw, 2rem);          /* h3 */
+    --text-2xl:  clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);       /* h2: max 36px, confident but not shouty */
+    --text-3xl:  clamp(2.125rem, 1.4rem + 3.8vw, 4.5rem);      /* h1 / hero */
+
+    --space-lg:  1.5rem;   /* 24px */
+    --space-2xl: 3rem;     /* 48px */
+    --space-3xl: 4.5rem;   /* 72px */
+    --section-space: clamp(2.5rem, 1rem + 4vw, 4.5rem);   /* max 72px between sections */
+
+    --header-height: 3.75rem;   /* 60px */
+    --hero-min-height: clamp(34rem, calc(100svh - var(--header-total)), 56rem);
+  }
+}
+
+/* Desktop gets a slightly taller header */
+@media (min-width: 64rem) {
+  :root { --header-height: 4.25rem; --header-nav-height: 0rem; }   /* one row */
+}
+
+
+/* --------------------------------------------------------------------------
+   2. RESET
+   Evens out differences between browsers. Rarely needs editing.
+   -------------------------------------------------------------------------- */
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  * { margin: 0; }
+
+  html {
+    -webkit-text-size-adjust: 100%;   /* stop iOS enlarging text on rotate */
+    text-size-adjust: 100%;
+  }
+
+  img, picture, svg, video {
+    display: block;
+    max-width: 100%;                  /* images never overflow the screen */
+    height: auto;
+  }
+
+  input, button, textarea, select { font: inherit; color: inherit; }
+
+  button { cursor: pointer; background: none; border: 0; padding: 0; }
+
+  p, h1, h2, h3, h4 { overflow-wrap: break-word; }
+
+  /* Respect people who turn off animations in their device settings.
+     A component can opt back in to a gentle fade by setting
+     --reduced-motion-transition on itself (the hero photos do this). */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: var(--reduced-motion-transition, 0.01ms) !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   3. BASE
+   Default appearance of plain HTML tags.
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* When jumping to #anchors, don't hide the heading under the sticky header */
+    scroll-padding-top: calc(var(--header-total) + var(--space-md));
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;               /* lets the footer sit at the bottom on short pages */
+    flex-direction: column;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  main { flex: 1; }
+
+  h1, h2, h3, h4 {
+    line-height: var(--leading-tight);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;          /* evens out line lengths in headings */
+    color: var(--color-heading);
+  }
+  h1 { font-size: var(--text-3xl); font-weight: var(--weight-bold); }
+  h2 { font-size: var(--text-2xl); }
+  h3 { font-size: var(--text-xl); line-height: var(--leading-snug); }
+  h4 { font-size: var(--text-lg); line-height: var(--leading-snug); }
+
+  p { text-wrap: pretty; }       /* avoids a single orphaned word on the last line */
+
+  a {
+    color: var(--color-link);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  a:hover { text-decoration-thickness: 2px; }
+
+  /* Clear focus outline for keyboard users only (not on mouse click) */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  ::selection { background: var(--color-gold); color: var(--color-on-gold); }
+
+  hr { border: 0; border-top: 1px solid var(--color-border); }
+}
+
+
+/* --------------------------------------------------------------------------
+   4. LAYOUT
+   Page-width containers, sections and grids.
+   -------------------------------------------------------------------------- */
+@layer layout {
+  /* Centers content and keeps it from getting too wide */
+  .container {
+    width: 100%;
+    max-width: calc(var(--container-max) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .container--narrow {
+    max-width: calc(var(--container-narrow) + 2 * var(--gutter));
+  }
+
+  /* A full-width band of the page with top/bottom space */
+  .section { padding-block: var(--section-space); }
+  /* Back-to-back sections are separated by a thin line across the content
+     width (like the rules on a drawing sheet), not by alternating colored
+     bands. The line sits on the container so it lines up with the text. */
+  .section + .section { padding-top: 0; }
+  .section + .section > .container:first-child {   /* first container only: a section may hold a second one (e.g. a More info panel) */
+    padding-top: var(--section-space);
+    /* 1px line drawn as a background so it stops at the text edges
+       (a border would run into the container's side padding) */
+    background: linear-gradient(var(--color-border-strong), var(--color-border-strong))
+                var(--gutter) 0 / calc(100% - 2 * var(--gutter)) 1px no-repeat;
+  }
+  /* Gray band: still available, but the pages no longer use it */
+  .section--alt { background: var(--color-bg-alt); }
+
+  /* Navy band (Home "Why EASE"): full-width logo-navy background with
+     white text. Its own color sets it apart, so it skips the thin dividing
+     line, and so does the section right after it. */
+  .section--brand {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+  .section + .section.section--brand,
+  .section--brand + .section { padding-top: var(--section-space); }
+  .section + .section.section--brand > .container:first-child,
+  .section--brand + .section > .container:first-child { padding-top: 0; background: none; }
+  .section--brand h2,
+  .section--brand h3 { color: var(--color-on-brand); }
+  .section--tight { padding-block: var(--space-2xl); }
+
+  /* Heading block at the top of a section */
+  .section__header {
+    max-width: var(--container-narrow);
+    margin-bottom: var(--space-2xl);
+  }
+  .section__header--center { margin-inline: auto; text-align: center; }
+
+  /* Auto-fitting card grid: 1 column on phones, as many as fit above that.
+     Adding another card needs no CSS change. */
+  .grid {
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  /* Four short items that should share one row on desktop (e.g. the
+     credentials on about.html): 1 column on phones, 2 on tablets, 4 wide. */
+  @media (min-width: 40rem) {
+    .grid--4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 64rem) {
+    .grid--4 { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* Two columns side by side on tablet+ (e.g. text next to a photo) */
+  .split {
+    display: grid;
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .split--top { align-items: start; }               /* align columns to the top */
+  @media (min-width: 64rem) {
+    .split { grid-template-columns: 1fr 1fr; gap: var(--space-3xl); }
+    .split--reverse > :first-child { order: 2; }   /* photo on the other side */
+  }
+
+  /* Vertical rhythm helper: evenly spaces whatever is inside it */
+  .stack > * + * { margin-top: var(--stack-space, var(--space-md)); }
+}
+
+
+/* --------------------------------------------------------------------------
+   5. COMPONENTS
+   Reusable building blocks. Each one is self-contained: changing the
+   buttons can't affect the footer, and so on.
+   -------------------------------------------------------------------------- */
+@layer components {
+
+  /* ===== Skip link: lets keyboard users jump past the header ===== */
+  .skip-link {
+    position: absolute;
+    left: var(--space-md);
+    top: -100%;
+    z-index: 100;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-radius: var(--radius-sm);
+  }
+  .skip-link:focus { top: var(--space-xs); }
+
+
+  /* ===== Buttons =====
+     <a class="btn btn--primary">   solid black (main call to action)
+     <a class="btn btn--secondary"> outlined
+     Add btn--sm or btn--lg to change size. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: var(--tap-target);
+    padding: var(--space-xs) var(--space-lg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);   /* squared-off buttons (not pills) */
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--duration) var(--ease),
+                color var(--duration) var(--ease),
+                border-color var(--duration) var(--ease),
+                transform var(--duration) var(--ease);
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .btn--primary:hover { background: var(--color-accent-hover); }
+
+  .btn--secondary {
+    background: transparent;
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .btn--secondary:hover { background: var(--color-accent); color: var(--color-on-accent); }
+
+  /* Gold button with navy text: the standout action (header Contact,
+     hero Contact, Home contact panel). Use one per area at most. */
+  .btn--gold {
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+  }
+  .btn--gold:hover { background: var(--color-gold-hover); }
+
+  /* White button for use on top of dark photos */
+  .btn--light {
+    background: var(--white);
+    color: var(--gray-900);
+  }
+  .btn--light:hover { background: var(--gray-100); }
+
+  /* Outlined white button for use on top of dark photos */
+  .btn--outline-light {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--color-on-photo);
+    border-color: rgb(255 255 255 / 0.7);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .btn--outline-light:hover { background: var(--white); color: var(--gray-900); border-color: var(--white); }
+
+  /* Greyed-out button (e.g. while the contact form is sending) */
+  .btn[aria-disabled="true"],
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+  .btn--sm { padding-inline: var(--space-md); font-size: var(--text-xs); }
+  /* Large button: 44px tall on phones (still easy to tap), 52px from 640px */
+  .btn--lg { min-height: var(--tap-target); padding-inline: var(--space-xl); font-size: var(--text-base); }
+  @media (min-width: 40rem) {
+    .btn--lg { min-height: 3.25rem; }
+  }
+
+  /* Row of buttons that wraps neatly on small screens */
+  .btn-group { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+
+
+  /* ===== Eyebrow: small spaced-out label above a heading ===== */
+  .eyebrow {
+    display: block;
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  /* Larger intro paragraph under a heading */
+  .lead {
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    color: var(--color-text-muted);
+  }
+
+
+  /* ===== Site header =====
+     The HTML is drawn by js/main.js (from js/site-config.js) into
+     <header class="site-header" data-site-header>. Its height is reserved
+     here so the page doesn't jump when the header appears. */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    min-height: var(--header-total);
+    background: var(--color-header-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);   /* frosted glass */
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 4px solid var(--color-gold);   /* gold line, from the logo */
+  }
+
+  /* Phones/tablets: two rows (wordmark + buttons, then the page links).
+     Desktop: everything on one row (see the navigation section below). */
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-xs);
+  }
+  .site-header__inner > .wordmark,
+  .site-header__actions { height: var(--header-height); }
+  @media (min-width: 64rem) {
+    .site-header__inner { flex-wrap: nowrap; height: var(--header-height); }
+  }
+
+  /* Right-hand group: phone, quote button */
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);          /* tight on phones to make room */
+    margin-left: auto;
+  }
+  @media (min-width: 40rem) {
+    .site-header__actions { gap: var(--space-xs); }
+  }
+
+  /* --- Wordmark: ENGBERT ASSOCIATES / SURVEYING + ENGINEERING --- */
+  .wordmark {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;          /* logo / name always left-aligned */
+    min-height: var(--tap-target);
+    color: var(--color-text);
+    text-decoration: none;
+    font-family: var(--font-brand);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .wordmark__name {
+    font-size: clamp(0.75rem, 0.55rem + 1vw, 1.0625rem);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;          /* slightly tighter on phones to fit */
+    text-transform: uppercase;
+  }
+  @media (min-width: 40rem) {
+    .wordmark__name { letter-spacing: var(--tracking-wide); }
+  }
+  .wordmark__tagline {
+    margin-top: 0.2em;
+    font-size: clamp(0.5rem, 0.42rem + 0.4vw, 0.6875rem);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  /* If a logo image is set in site-config.js it replaces the text.
+     The logo file is cropped tight (images/EASE-logo-cropped.svg), so
+     its height here is the height of the letters themselves. */
+  .wordmark__logo { height: calc(var(--header-height) - 1rem); width: auto; max-width: none; }
+  /* Footer logo: a fixed, slightly larger size */
+  .site-footer .wordmark__logo { height: 3rem; }
+
+  /* --- The gold Contact button (btn--gold): always visible, never in the menu --- */
+  .header-cta { padding-inline: var(--space-md); }
+  @media (min-width: 40rem) {
+    .header-cta { padding-inline: var(--space-lg); }
+  }
+
+  /* --- Main navigation: always visible, no hidden menu ---
+     Phones/tablets: a second row across the bottom of the sticky header,
+       with every page link showing (height: --header-nav-height).
+     Desktop: one row, links sit between the wordmark and the buttons. */
+  .site-nav {
+    order: 3;                        /* after wordmark + buttons... */
+    flex-basis: 100%;                /* ...on its own full-width row */
+    border-top: 1px solid var(--color-border);
+  }
+  .site-nav__list {
+    display: flex;
+    justify-content: space-between; /* spread the links across the row */
+    margin-inline: calc(var(--space-xs) * -1);   /* line text up with the page edge */
+    padding: 0;
+    list-style: none;
+  }
+  .site-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: var(--header-nav-height);      /* 44px: comfortable to tap */
+    padding-inline: var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--duration) var(--ease);
+  }
+  .site-nav__link:hover,
+  .site-nav__link[aria-current="page"] { color: var(--color-heading); }
+  /* Current page: navy text, plus a gold underline from 640px up.
+     On phones the underline is left off: the menu row sits right above
+     the page banner, and the banner's own gold bar would be too close. */
+  @media (min-width: 40rem) {
+    .site-nav__link[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--color-gold); }
+  }
+
+  /* Some links can have a short label for the narrowest phones;
+     set with shortLabel in js/site-config.js (none do right now). */
+  /* Tablets: group the links on the left instead of spreading them out */
+  @media (min-width: 40rem) {
+    .site-nav__list { justify-content: flex-start; gap: var(--space-md); }
+  }
+
+  .site-nav__full { display: none; }
+  @media (min-width: 22.5rem) {
+    .site-nav__short { display: none; }
+    .site-nav__full  { display: inline; }
+  }
+
+  @media (min-width: 64rem) {
+    /* One row: move the nav between the wordmark and the buttons */
+    .site-nav {
+      order: 1;
+      flex-basis: auto;
+      margin-left: var(--space-xl);
+      border-top: 0;
+    }
+    .site-header__actions { order: 2; }
+    .site-nav__list { justify-content: flex-start; gap: var(--space-2xs); margin-inline: 0; }
+    .site-nav__link {
+      min-height: var(--tap-target);
+      padding-inline: var(--space-sm);
+      border-radius: 0;              /* square corners keep the gold underline flat */
+    }
+  }
+
+
+  /* ===== Hero: full-height banner with cross-fading background photos =====
+     Structure (see index.html):
+       .hero
+         .hero__slides  > img.hero__slide (one is .is-active)
+         .hero__content (eyebrow, title, lead, buttons)
+         .hero__pause   (pause/play button)
+     js/main.js moves the .is-active class from photo to photo. */
+  .hero {
+    position: relative;
+    isolation: isolate;               /* keeps the photo layers behind the text */
+    display: flex;
+    align-items: flex-end;            /* text sits in the lower part, over the darkest gradient */
+    min-height: var(--hero-min-height);   /* token: smaller on phones */
+    /* Bottom padding on phones/tablets leaves room under the buttons for the
+       row of arrow + pause buttons, so they never cover the Call button. */
+    padding-block: var(--space-3xl) calc(var(--space-lg) + var(--tap-target) + var(--space-lg));
+    overflow: hidden;
+    background: var(--color-bg-inverse);  /* shows while the first photo loads */
+    color: var(--color-on-photo);
+  }
+
+  .hero__slides { position: absolute; inset: 0; z-index: -2; }
+
+  /* Every photo fills the hero; only the active one is visible */
+  .hero__slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--hero-fade) var(--ease);
+  }
+  .hero__slide.is-active  { opacity: 1; z-index: 2; }     /* fading in, on top */
+  .hero__slide.was-active { z-index: 1; }                  /* fading out underneath */
+
+  /* Slow zoom while a photo is showing (keeps running as it fades out) */
+  .hero__slide.is-active,
+  .hero__slide.was-active {
+    animation: hero-zoom var(--hero-zoom-time) linear forwards;
+  }
+  @keyframes hero-zoom {
+    from { transform: scale(1); }
+    to   { transform: scale(var(--hero-zoom)); }
+  }
+
+  /* Dark gradient over the photos for text contrast */
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--hero-overlay);
+  }
+
+  .hero__content { max-width: calc(var(--container-max) + 2 * var(--gutter)); }
+  .hero__eyebrow { color: rgb(255 255 255 / 0.9); }
+  /* Shadow on the text only (not the buttons, which have solid fills) */
+  .hero__eyebrow,
+  .hero__title,
+  .hero__lead { text-shadow: var(--hero-text-shadow); }
+  .hero__title {
+    max-width: 18ch;                  /* keeps the headline to a few strong lines */
+    color: inherit;
+  }
+  /* The "+" in the headline (as in the logo), picked out in logo gold */
+  .hero__plus { color: var(--color-gold); }
+  .hero__lead {
+    max-width: 36rem;
+    margin-top: var(--space-lg);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    color: rgb(255 255 255 / 0.95);
+  }
+  .hero__actions { margin-top: var(--space-xl); }
+
+  /* Phones: buttons stretch full width for easy tapping; side by side from 480px */
+  .hero__actions .btn { flex: 1 1 100%; }
+  @media (min-width: 30rem) {
+    .hero__actions .btn { flex: 0 0 auto; }
+  }
+
+  /* Pause/play button, bottom-right corner. Icon is drawn with CSS:
+     two bars = pause (playing), triangle = play (paused). */
+  .hero__pause {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-lg);
+    display: grid;
+    place-items: center;
+    width: var(--tap-target);
+    height: var(--tap-target);
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.12);
+    color: var(--color-on-photo);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0.75;
+    transition: opacity var(--duration) var(--ease), background-color var(--duration) var(--ease);
+  }
+  .hero__pause:hover { opacity: 1; background: rgb(255 255 255 / 0.22); }
+  .hero__pause[hidden] { display: none; }
+
+  /* Previous / next arrow buttons. Same frosted round style as the pause
+     button. The arrow is a CSS chevron: two borders of a small square,
+     turned 45°. At every screen size they sit in a row with the pause
+     button at the bottom right, so they never cover the headline. */
+  .hero__arrow {
+    position: absolute;
+    bottom: var(--space-lg);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--tap-target);
+    height: var(--tap-target);
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.12);
+    color: var(--color-on-photo);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0.75;
+    transition: opacity var(--duration) var(--ease), background-color var(--duration) var(--ease);
+  }
+  .hero__arrow:hover { opacity: 1; background: rgb(255 255 255 / 0.22); }
+  .hero__arrow[hidden] { display: none; }
+  .hero__arrow::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+  }
+  /* Previous / next / pause sit in a row at bottom right */
+  .hero__arrow--prev { right: calc(var(--gutter) + 2 * (var(--tap-target) + var(--space-xs))); }
+  .hero__arrow--next { right: calc(var(--gutter) + var(--tap-target) + var(--space-xs)); }
+  .hero__arrow--prev::before { transform: translateX(2px) rotate(-135deg); }  /* points left */
+  .hero__arrow--next::before { transform: translateX(-2px) rotate(45deg); }   /* points right */
+
+  @media (min-width: 64rem) {
+    /* Desktop: the text is narrow and sits on the left, so the button row
+       at the bottom right can't cover it; normal bottom padding is enough. */
+    .hero { padding-bottom: var(--space-3xl); }
+  }
+  .hero__pause::before {                            /* pause icon */
+    content: "";
+    width: 0.625rem;
+    height: 0.75rem;
+    border-inline: 3px solid currentColor;
+  }
+  .hero__pause[aria-pressed="true"]::before {       /* play icon */
+    width: 0;
+    height: 0;
+    margin-left: 3px;
+    border-inline: 0;
+    border-block: 0.4rem solid transparent;
+    border-left: 0.65rem solid currentColor;
+  }
+
+  /* Reduced motion: keep the gentle cross-fade, turn off the zoom.
+     The reset layer shortens all transitions for reduced motion; this
+     variable tells it to keep the normal fade time for the hero photos. */
+  .hero__slide { --reduced-motion-transition: var(--hero-fade); }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__slide.is-active,
+    .hero__slide.was-active { animation: none; }
+  }
+
+
+  /* ===== Card: bordered box used for services, steps, etc. ===== */
+  .card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+  }
+  /* Cards that are links: the border darkens and the title underlines on
+     hover (no floating/lifting effect) */
+  a.card { color: inherit; text-decoration: none; }
+  a.card:hover { border-color: var(--color-gold); }   /* thin gold border on hover */
+  a.card:hover .card__title { text-decoration: underline; text-underline-offset: 0.15em; }
+  /* "Learn more" gets a navy underline (same color as the card title) when
+     the card is hovered */
+  a.card:hover .card__more {
+    text-decoration: underline;
+    text-decoration-color: var(--color-heading);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .card__media { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    flex: 1;
+    padding: var(--space-lg);
+  }
+  .card__title { font-size: var(--text-xl); }
+  .card__text { color: var(--color-text-muted); }
+  .card__more {
+    margin-top: auto;
+    padding-top: var(--space-sm);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-heading);
+  }
+
+
+  /* ===== Page banner: photo at the top of inner pages =====
+     Structure:
+       section.page-banner > .container > .page-banner__frame
+         img.page-banner__img            (the photo, alt="")
+         .page-banner__caption
+           h1.page-banner__title, optional p.page-banner__text
+     A framed photo that darkens gently toward the title (the ::after
+     layer below); the title sits right on the photo in white, with a
+     short gold bar above it. No box.
+     Phones: title along the bottom of the photo, fade from the bottom.
+     From 640px: title on the left, halfway down, fade from the left.
+     Fade strength: the --banner-* tokens. */
+  .page-banner {
+    padding-top: var(--space-lg);
+    --radius-md: 0;                       /* square corners on the photo */
+    --radius-lg: 0;
+  }
+  .page-banner__frame { position: relative; }
+  .page-banner__frame::after {            /* the dark fade over the photo */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--banner-fade-up);
+    pointer-events: none;                 /* clicks pass straight through */
+  }
+  /* Banner photos are cropped to 16:9 with the subject in the middle, so
+     the default centered crop keeps it in view at every screen width. */
+  .page-banner__img {
+    width: 100%;
+    aspect-ratio: 2 / 1;                  /* phones: short so the page content
+                                             starts sooner, still room for the
+                                             title (and a one-line subtitle) */
+    object-fit: cover;
+    border: 1px solid var(--color-border-strong);
+  }
+  /* Use on a banner photo whose subject sits in the upper part of the
+     image. Crops from higher up so the subject stays in view. */
+  .page-banner__img--focus-high { object-position: 50% 30%; }
+  /* Same idea, cropped even closer to the top (Services banner: keeps the
+     survey instrument in view). */
+  .page-banner__img--focus-top { object-position: 50% 15%; }
+
+  .page-banner__caption {
+    position: absolute;
+    z-index: 1;                           /* above the dark fade */
+    left: var(--space-lg);
+    right: var(--space-lg);
+    bottom: var(--space-lg);
+    color: var(--color-on-photo);
+    text-shadow: var(--banner-text-shadow);
+  }
+  /* Short gold bar above the title */
+  .page-banner__caption::before {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 4px;
+    margin-bottom: var(--space-md);
+    background: var(--color-gold);
+  }
+  .page-banner__title {
+    font-size: 1.75rem;              /* 28px on phones; grows from 640px (below) */
+    font-weight: var(--weight-bold);
+    color: inherit;
+  }
+  .page-banner__text {
+    margin-top: var(--space-xs);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    color: inherit;
+  }
+
+  @media (min-width: 40rem) {
+    .page-banner__frame::after { background: var(--banner-fade-left); }
+    .page-banner__img { aspect-ratio: 3 / 1; }
+    .page-banner__caption {
+      left: var(--space-2xl);             /* on the left side... */
+      right: auto;
+      bottom: auto;
+      top: 50%;                           /* ...and halfway down: move the */
+      transform: translateY(-50%);        /* title's middle to the photo's middle */
+      max-width: 60%;                     /* stays over the darker part */
+    }
+    .page-banner__title { font-size: clamp(1.875rem, 1.4rem + 2vw, 3rem); }   /* 30px → 48px */
+  }
+  @media (min-width: 64rem) {
+    .page-banner__img { aspect-ratio: 5 / 1; }   /* laptops/desktops: a slim strip */
+  }
+
+
+  /* ===== Maryland map in the "Serving all of Maryland" sections =====
+     (index.html, about.html). An SVG, so it stays sharp at any size; its
+     flag colors live inside images/maryland-map.svg itself. */
+  .area-map {
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  /* The heading block's usual bottom gap isn't needed beside the map. */
+  .split > .section__header { margin-bottom: 0; }
+
+  /* ===== Rounded photo used inside .split layouts ===== */
+  .media {
+    width: 100%;
+    aspect-ratio: 3 / 2;               /* a little shorter on phones */
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-alt);
+  }
+  @media (min-width: 40rem) {
+    .media { aspect-ratio: 4 / 3; }
+  }
+  /* Modifiers come after so they win at every width */
+  .media--wide { aspect-ratio: 16 / 9; }   /* panoramic photo across the page */
+  .media--portrait { aspect-ratio: 3 / 4; } /* tall photo, e.g. a person standing */
+  .media--square   { aspect-ratio: 1 / 1; } /* square photo, e.g. the founder portrait */
+
+
+  /* ===== Bullet list (class name kept from the old checkmark version) ===== */
+  .check-list { list-style: none; padding: 0; }
+  .check-list li {
+    position: relative;
+    padding-left: 1.75rem;
+  }
+  .check-list li + li { margin-top: var(--space-sm); }
+  .check-list li::before {           /* small round bullet, centered on the first line */
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    top: 0.6em;
+    width: 0.45rem;                    /* a touch larger, since gold is lighter than black */
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--color-gold);     /* gold bullets */
+  }
+  /* Two columns on wider screens when there are many items */
+  @media (min-width: 40rem) {
+    .check-list--2col { columns: 2; column-gap: var(--space-2xl); }
+    .check-list--2col li { break-inside: avoid; }
+  }
+
+  /* "More info" button (next to Contact under Surveying on services.html):
+     an outlined pill (.btn--secondary) with a small arrow. Clicking it
+     opens .more-info-panel underneath (js/main.js, section 7). It fills
+     in navy only while the mouse is over it (the normal .btn--secondary
+     hover); open or closed, it is the outlined white button otherwise.
+     While open, the arrow flips up. */
+  .more-info-btn { cursor: pointer; }
+  .more-info-btn::after {                          /* small arrow */
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    margin: -0.2rem 0 0 var(--space-xs);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);                       /* points down */
+    transition: transform var(--duration) var(--ease);
+  }
+  /* Touch screens treat a tap as "hover" until you tap somewhere else,
+     which would leave the button navy after tapping it. Phones and
+     tablets have no real hover, so keep it outlined there. */
+  @media (hover: none) {
+    .more-info-btn:hover { background: transparent; color: var(--color-accent); }
+  }
+  .more-info-btn[aria-expanded="true"]::after {
+    margin-top: 0.2rem;
+    transform: rotate(-135deg);                     /* points up */
+  }
+  /* The panel of service boxes, full width under the photo + list */
+  .more-info-panel {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-2xl);
+    border-top: 2px solid var(--color-gold);       /* gold edge when it opens */
+  }
+  .more-info-panel[hidden] { display: none; }
+
+  /* Service boxes: a bold service name with a one-line description under
+     it. One column on phones, two from 640px, three from 1024px, so the
+     names line up in rows and are easy to skim. */
+  .service-grid {
+    display: grid;
+    gap: var(--space-xl) var(--space-2xl);
+  }
+  @media (min-width: 40rem) {
+    .service-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 64rem) {
+    .service-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .service-grid .feature h3 {
+    font-size: var(--text-base);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+  }
+  .service-grid .feature p { font-size: var(--text-sm); }
+
+  /* ===== Numbered steps (How it works) ===== */
+  .steps {
+    display: grid;
+    gap: var(--space-xl);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  @media (min-width: 40rem) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) { .steps { grid-template-columns: repeat(4, 1fr); } }
+  .steps li { counter-increment: step; }
+  .steps li::before {                /* the big step number */
+    content: counter(step, decimal-leading-zero);
+    display: block;
+    margin-bottom: var(--space-sm);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border-strong);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+  }
+  /* Compact version: always one column (for narrow side-by-side layouts) */
+  .steps.steps--compact { grid-template-columns: 1fr; gap: var(--space-lg); }
+
+  .steps h3 { font-size: var(--text-lg); margin-bottom: var(--space-xs); }
+  .steps p  { color: var(--color-text-muted); }
+
+
+  /* ===== Feature: short heading + text, used in 3-up rows =====
+     No line above each item: the section dividers already separate
+     areas, and extra rules made the page look busy. */
+  .feature h3,
+  .feature h4 { font-size: var(--text-lg); margin-bottom: var(--space-xs); }
+  .feature p  { color: var(--color-text-muted); }
+  /* On the navy band (Home "Why EASE"): gold titles, light text */
+  .section--brand .feature h3 { color: var(--color-gold); }
+  .section--brand .feature p  { color: var(--color-on-brand-muted); }
+
+
+  /* ===== Pills: short tags such as counties served ===== */
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+  .pill-list li {
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+  }
+  .pill-list li.is-primary {         /* highlighted pill (home county) */
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+
+  /* ===== Call-to-action band: dark strip near the bottom of pages ===== */
+  .cta-band {
+    padding-block: var(--section-space);
+    background: var(--color-bg-inverse);
+    color: var(--color-on-photo);
+    text-align: center;
+  }
+  .cta-band h2 { max-width: 20ch; margin-inline: auto; }
+  .cta-band p {
+    max-width: 34rem;
+    margin: var(--space-md) auto 0;
+    font-size: var(--text-lg);
+    color: rgb(255 255 255 / 0.75);
+  }
+  .cta-band .btn-group { justify-content: center; margin-top: var(--space-xl); }
+
+
+  /* ===== FAQ: questions that open and close (uses <details>, no JS) ===== */
+  .faq { border-top: 1px solid var(--color-border-strong); }
+  .faq details { border-bottom: 1px solid var(--color-border-strong); }
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: var(--tap-target);
+    padding-block: var(--space-lg);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {              /* plus sign that turns into a minus */
+    content: "+";
+    flex-shrink: 0;
+    font-size: 1.5rem;
+    font-weight: var(--weight-regular);
+    line-height: 1;
+    color: var(--color-text-muted);
+  }
+  .faq details[open] summary::after { content: "−"; }
+  .faq details > div {
+    padding-bottom: var(--space-lg);
+    max-width: var(--container-narrow);
+    color: var(--color-text-muted);
+  }
+
+
+  /* ===== Notice: highlighted message box (e.g. "coming soon") ===== */
+  .notice {
+    padding: var(--space-md) var(--space-lg);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-alt);
+    font-size: var(--text-sm);
+  }
+  .notice[hidden] { display: none; }
+  .notice--success { border-color: var(--color-success); background: var(--color-success-bg); }
+  .notice--error   { border-color: var(--color-error);   background: var(--color-error-bg); }
+
+
+  /* ===== Forms ===== */
+  .form {
+    display: grid;
+    gap: var(--space-lg);
+  }
+  @media (min-width: 40rem) {
+    .form { grid-template-columns: 1fr 1fr; }
+    .form__field--full,
+    .form > .notice,
+    .form > .form__actions { grid-column: 1 / -1; }
+  }
+
+  .form__field { display: flex; flex-direction: column; gap: var(--space-xs); }
+
+  .form__label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+  .form__optional { font-weight: var(--weight-regular); color: var(--color-text-muted); }
+
+  .form__input {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    font-size: var(--text-base);   /* 16px+ stops iPhones zooming in on tap */
+    transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+  }
+  .form__input:hover { border-color: var(--color-text-muted); }
+  .form__input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgb(5 37 56 / 0.15);    /* soft navy glow */
+  }
+  /* Big text box (project description). resize: none hides the corner
+     drag handle for a cleaner look; long messages scroll inside the box. */
+  textarea.form__input { min-height: 8rem; resize: none; }
+  select.form__input { appearance: none; padding-right: 2.5rem;
+    /* small down-arrow drawn with two gradients */
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%), linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+    background-position: calc(100% - 1.25rem) 55%, calc(100% - 0.9rem) 55%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+
+  .form__hint { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+  /* Hidden spam trap: real people never see or fill this field */
+  .form__trap { position: absolute; left: -9999px; }
+
+  .form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+
+
+  /* ===== Contact details list (icon-free, label + value) ===== */
+  .contact-list { list-style: none; padding: 0; }
+  .contact-list li { padding-block: var(--space-md); border-bottom: 1px solid var(--color-border); }
+  .contact-list li:first-child { border-top: 1px solid var(--color-border); }
+  .contact-list__label {
+    display: block;
+    font-size: var(--text-sm);   /* plain small label, no all-caps */
+    font-weight: var(--weight-semibold);
+    color: var(--color-heading);    /* navy labels */
+  }
+  .contact-list__value { font-size: var(--text-lg); font-weight: var(--weight-medium); }
+  .contact-list a { text-decoration: none; }
+  .contact-list a:hover { text-decoration: underline; }
+
+
+  /* ===== Placeholder: clearly marks content the owner still has to supply ===== */
+  .placeholder {
+    display: grid;
+    place-items: center;
+    min-height: 12rem;
+    padding: var(--space-lg);
+    background: repeating-linear-gradient(-45deg, var(--gray-50), var(--gray-50) 10px, var(--white) 10px, var(--white) 20px);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+
+  /* ===== Site footer ===== */
+  /* Navy footer, white text, gold underline on hover. */
+  .site-footer {
+    padding-block: var(--space-3xl) var(--space-xl);
+    background: var(--color-bg-inverse);
+    color: var(--color-on-brand-muted);
+    font-size: var(--text-sm);
+  }
+  .site-footer a { color: var(--color-on-brand); text-decoration: none; }
+  .site-footer a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold);
+    text-decoration-thickness: 2px;
+  }
+  .site-footer a:focus-visible { outline-color: var(--color-gold); }
+  /* The footer uses the white logo file (site-config.js → footerLogo),
+     so no color change is needed here. */
+
+  .site-footer__grid {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  @media (min-width: 40rem) {
+    .site-footer__grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 64rem) {
+    .site-footer__grid { grid-template-columns: 2fr 1fr 1fr; }
+  }
+
+  .site-footer__about { max-width: 24rem; }
+  .site-footer__about p { margin-top: var(--space-md); }
+
+  .site-footer__heading {
+    margin-bottom: var(--space-md);
+    font-size: var(--text-sm);   /* plain bold heading, no all-caps */
+    font-weight: var(--weight-semibold);
+    color: var(--color-gold);        /* gold on navy reads clearly (about 9:1) */
+  }
+
+  .site-footer__list { list-style: none; padding: 0; }
+  .site-footer__list li + li { margin-top: var(--space-xs); }
+  /* Footer links get full-height tap areas on touch screens */
+  .site-footer__list a { display: inline-block; padding-block: var(--space-2xs); }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+    justify-content: space-between;
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+    font-size: var(--text-xs);
+  }
+
+  /* Shown only if JavaScript is turned off */
+  .noscript-bar {
+    padding: var(--space-sm) var(--gutter);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   6. PAGES
+   Styles that only apply to one page. Keep each page's rules grouped
+   under a comment with the page name.
+   -------------------------------------------------------------------------- */
+@layer pages {
+  /* ===== Home (index.html): closing contact panel =====
+     Heading + phone/email on the left, Contact button on the right
+     (stacks on phones). A pale blue-gray panel (so it doesn't merge with the
+     navy "Why EASE" band above and the navy footer below), with a gold rule
+     along the left edge and a gold Contact button. */
+  .contact-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    padding: var(--space-xl) var(--space-lg);
+    background: var(--color-bg-alt);
+    border-left: 4px solid var(--color-gold);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;   /* square on the gold edge */
+  }
+  @media (min-width: 40rem) {
+    .contact-strip { padding: var(--space-2xl); }
+  }
+  .contact-strip p { margin-top: var(--space-xs); font-size: var(--text-lg); }
+
+  /* ===== About (about.html) =====
+     Bio and "EASE at a glance" joined into one framed sheet: the bio on
+     the left, the navy fact column on the right (underneath on phones
+     and tablets). Square corners inside the sheet. */
+  .about-sheet {
+    display: grid;
+    border: 1px solid var(--color-border-strong);
+    --radius-md: 0;
+    --radius-lg: 0;
+  }
+  .about-sheet__main,
+  .about-sheet__side { padding: var(--space-lg); }
+  @media (min-width: 40rem) {
+    .about-sheet__main,
+    .about-sheet__side { padding: var(--space-2xl); }
+  }
+  @media (min-width: 64rem) {
+    .about-sheet { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  }
+  /* A framed sheet already reads as its own area, so the section that
+     holds it skips the usual thin dividing line above it. */
+  .section + .section > .container:first-child:has(> .about-sheet) { background: none; }
+
+  .about-role { font-size: var(--text-lg); color: var(--color-text-muted); }
+
+  /* Fact sheet ("EASE at a glance"): the navy column of the sheet above.
+     Each item is a <div> holding a small gold <dt> label stacked above
+     its <dd> value, with thin ruled lines between the items and a gold
+     line under the title. */
+  .fact-sheet {
+    background: var(--color-brand);       /* logo navy */
+    color: var(--color-on-brand);
+  }
+  .fact-sheet__title {
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-md);
+    border-bottom: 2px solid var(--color-gold);
+    font-size: var(--text-lg);
+  }
+  .fact-sheet dl { margin: 0; }
+  .fact-sheet dl > div { padding-block: var(--space-sm); }
+  .fact-sheet dl > div + div { border-top: 1px solid var(--color-rule-on-brand); }
+  .fact-sheet dt {
+    font-size: var(--text-sm);
+    color: var(--color-gold);         /* gold labels on navy (about 9:1) */
+  }
+  .fact-sheet dd { margin: 0; }
+  .fact-sheet a { color: inherit; }
+  .fact-sheet h2 { color: inherit; }
+  /* The usual blue focus ring would vanish on navy, so use white here */
+  .fact-sheet a:focus-visible { outline-color: var(--color-on-brand); }
+
+  /* ===== Services (services.html) =====
+     .service-panels        the two services, one above the other
+       .service-panel       one framed panel per service
+         __head             title strip (light background)
+         __body             list + buttons, and the photo beside them
+         .more-info-panel   the More info boxes (hidden until opened)
+     Square corners inside the panels. */
+  .service-panels { display: grid; gap: var(--space-2xl); }
+
+  .service-panel {
+    border: 1px solid var(--color-border-strong);
+    --radius-md: 0;
+    --radius-lg: 0;
+  }
+  .service-panel__head {
+    padding: var(--space-md) var(--space-lg);
+    background: var(--color-bg-alt);
+    border-bottom: 1px solid var(--color-border-strong);
+  }
+  .service-panel__body {
+    display: grid;
+    gap: var(--space-lg);
+    align-items: start;
+    padding: var(--space-lg);
+  }
+  .service-panel__list .btn-group { margin-top: var(--space-xl); }
+  .service-panel__media {
+    order: -1;                       /* phones: photo first, then list + buttons */
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  /* The More info panel sits straight inside the frame, so when it's
+     closed (hidden) it takes no room at all. */
+  .service-panel > .more-info-panel {
+    margin: 0 var(--space-lg) var(--space-lg);
+    padding-top: var(--space-lg);
+  }
+  @media (min-width: 40rem) {
+    .service-panel__media { order: 0; }    /* side by side: photo on the right */
+    .service-panel__head { padding-inline: var(--space-2xl); }
+    .service-panel__body { grid-template-columns: 1fr 1fr; gap: var(--space-2xl); padding: var(--space-2xl); }
+    .service-panel > .more-info-panel { margin: 0 var(--space-2xl) var(--space-2xl); padding-top: var(--space-2xl); }
+  }
+  /* Large screens: the list column a little wider than the photo */
+  @media (min-width: 64rem) {
+    .service-panel__body { grid-template-columns: 3fr 2fr; }
+  }
+
+  /* ===== Image credits (credits.html) ===== */
+  /* Small, quiet fine print: required by the photo licenses, but not
+     something visitors need to notice. */
+  .credits { padding-block: var(--space-2xl); }
+  .credits__title {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+  .credits__list {
+    display: grid;
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+    color: var(--color-text-muted);
+  }
+  .credits__list a { color: inherit; }
+
+  /* ===== Style guide (styleguide.html) ===== */
+  .swatches {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+  .swatch {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-size: var(--text-xs);
+  }
+  .swatch__color { height: 4.5rem; }
+  .swatch__label { padding: var(--space-xs) var(--space-sm); }
+  .swatch__label code { display: block; color: var(--color-text-muted); }
+}
+
+
+/* --------------------------------------------------------------------------
+   7. UTILITIES
+   Small helper classes that do exactly one thing.
+   -------------------------------------------------------------------------- */
+@layer utilities {
+  /* Hide visually but keep readable by screen readers */
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .text-center { text-align: center; }
+  .text-muted  { color: var(--color-text-muted); }
+  .mt-0  { margin-top: 0 !important; }
+  .mt-lg { margin-top: var(--space-lg); }
+  .mt-xl { margin-top: var(--space-xl); }
+}
+
+
+/* --------------------------------------------------------------------------
+   8. OVERRIDES
+   Scratch area for quick experiments and one-off tweaks. Anything here
+   beats every rule above. Move a rule into its proper section once you
+   decide to keep it.
+   -------------------------------------------------------------------------- */
+@layer overrides {
+
+}
