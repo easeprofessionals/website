@@ -191,6 +191,9 @@
      first numbers for a darker fade, lower them for a lighter one. */
   --banner-fade-up:   linear-gradient(to top, rgb(5 37 56 / 0.85) 0%, rgb(5 37 56 / 0.45) 45%, rgb(5 37 56 / 0) 80%);
   --banner-fade-left: linear-gradient(to right, rgb(5 37 56 / 0.85) 0%, rgb(5 37 56 / 0.55) 35%, rgb(5 37 56 / 0.1) 65%, rgb(5 37 56 / 0) 85%);
+  /* Darker versions for busy, light pictures (the map on Services) */
+  --banner-fade-up-strong:   linear-gradient(to top, rgb(5 37 56 / 0.92) 0%, rgb(5 37 56 / 0.78) 65%, rgb(5 37 56 / 0.35) 100%);
+  --banner-fade-left-strong: linear-gradient(to right, rgb(5 37 56 / 0.95) 0%, rgb(5 37 56 / 0.85) 35%, rgb(5 37 56 / 0.25) 60%, rgb(5 37 56 / 0) 80%);
   /* Soft shadow so the white title stays readable on busy photos */
   --banner-text-shadow: 0 1px 2px rgb(2 22 34 / 0.45), 0 2px 18px rgb(2 22 34 / 0.45);
 
@@ -900,15 +903,24 @@
      A framed photo that darkens gently toward the title (the ::after
      layer below); the title sits right on the photo in white, with a
      short gold bar above it. No box.
-     Phones: title along the bottom of the photo, fade from the bottom.
-     From 640px: title on the left, halfway down, fade from the left.
+     The gold bar and title sit at the same height on every page, whether
+     or not there is a text line under the title, so they don't jump when
+     clicking between pages. The fade comes from the bottom on phones and
+     from the left from 640px up.
      Fade strength: the --banner-* tokens. */
   .page-banner {
     padding-top: var(--space-lg);
+    --banner-title-size: 1.75rem;         /* 28px on phones; grows from 640px (below) */
+    --banner-title-top: 42%;              /* middle of the bar + title, measured from the top of the photo */
     --radius-md: 0;                       /* square corners on the photo */
     --radius-lg: 0;
   }
   .page-banner__frame { position: relative; }
+  /* Add to the section when the picture is busy or light behind the title */
+  .page-banner--strong-fade {
+    --banner-fade-up: var(--banner-fade-up-strong);
+    --banner-fade-left: var(--banner-fade-left-strong);
+  }
   .page-banner__frame::after {            /* the dark fade over the photo */
     content: "";
     position: absolute;
@@ -938,7 +950,11 @@
     z-index: 1;                           /* above the dark fade */
     left: var(--space-lg);
     right: var(--space-lg);
-    bottom: var(--space-lg);
+    top: var(--banner-title-top);
+    /* Move up by half the height of the bar + title only (4px bar, its
+       margin, one title line). The text line under the title is left out
+       on purpose: that keeps the title in the same spot on every page. */
+    margin-top: calc((4px + var(--space-md) + var(--banner-title-size) * var(--leading-tight)) / -2);
     color: var(--color-on-photo);
     text-shadow: var(--banner-text-shadow);
   }
@@ -952,7 +968,7 @@
     background: var(--color-gold);
   }
   .page-banner__title {
-    font-size: 1.75rem;              /* 28px on phones; grows from 640px (below) */
+    font-size: var(--banner-title-size);
     font-weight: var(--weight-bold);
     color: inherit;
   }
@@ -964,17 +980,17 @@
   }
 
   @media (min-width: 40rem) {
+    .page-banner {
+      --banner-title-size: clamp(1.875rem, 1.4rem + 2vw, 3rem);   /* 30px → 48px */
+      --banner-title-top: 50%;            /* halfway down */
+    }
     .page-banner__frame::after { background: var(--banner-fade-left); }
     .page-banner__img { aspect-ratio: 3 / 1; }
     .page-banner__caption {
-      left: var(--space-2xl);             /* on the left side... */
+      left: var(--space-2xl);             /* on the left side */
       right: auto;
-      bottom: auto;
-      top: 50%;                           /* ...and halfway down: move the */
-      transform: translateY(-50%);        /* title's middle to the photo's middle */
       max-width: 60%;                     /* stays over the darker part */
     }
-    .page-banner__title { font-size: clamp(1.875rem, 1.4rem + 2vw, 3rem); }   /* 30px → 48px */
   }
   @media (min-width: 64rem) {
     .page-banner__img { aspect-ratio: 5 / 1; }   /* laptops/desktops: a slim strip */
